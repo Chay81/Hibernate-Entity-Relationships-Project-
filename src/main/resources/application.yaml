@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: RestClient
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/restclientdb
+    username: root   # change if needed
+    password: root   # change if needed
+
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+
+server:
+  port: 8081
+
+
+

@@ -1,0 +1,126 @@
+package com.demo.RestClient.service;
+
+import com.demo.RestClient.Dto.CommentsDto;
+import com.demo.RestClient.Dto.PostDto;
+import com.demo.RestClient.entities.Comments;
+import com.demo.RestClient.entities.Post;
+import com.demo.RestClient.entities.User;
+import com.demo.RestClient.repository.CommentsRepository;
+import com.demo.RestClient.repository.PostRepository;
+import com.demo.RestClient.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class RestClientService {
+
+    private final UserRepository userRepository;
+    private final PostRepository postRepository;
+    private final CommentsRepository commentsRepository;
+    private final ObjectMapper objectMapper;
+
+    public void fetchAndSaveUser() throws Exception {
+
+        HttpClient client = HttpClient.newHttpClient();
+        // String url = "https://jsonplaceholder.typicode.com/users/1"; for single user
+        String url = "https://jsonplaceholder.typicode.com/users";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .GET()
+                .build();
+
+        HttpResponse<String> response =
+                client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        String json = response.body();
+        // User user = objectMapper.readValue(json, User.class); for single user
+        List<User> users = objectMapper.readValue(
+                json,
+                new TypeReference<List<User>>() {}
+        );
+
+        // userRepository.save(user); for single user
+        userRepository.saveAll(users);
+    }
+
+    public void fetchAndSavePosts() throws Exception {
+
+        HttpClient client = HttpClient.newHttpClient();
+        String url = "https://jsonplaceholder.typicode.com/posts";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .GET()
+                .build();
+
+        HttpResponse<String> response =
+                client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        String json = response.body();
+        List<PostDto> posts = objectMapper.readValue(
+                json,
+                new TypeReference<List<PostDto>>() {}
+        );
+
+        for (PostDto dto : posts) {
+
+            User user = userRepository.findById(dto.userId())
+                    .orElseThrow();
+
+            Post post = new Post();
+            post.setId(dto.id());
+            post.setTitle(dto.title());
+            post.setBody(dto.body());
+            post.setUser(user);
+
+            postRepository.save(post);
+        }
+
+    }
+
+    public void fetchAndSaveComments() throws Exception {
+
+        HttpClient client = HttpClient.newHttpClient();
+        String url = "https://jsonplaceholder.typicode.com/comments";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .GET()
+                .build();
+
+        HttpResponse<String> response =
+                client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        String json = response.body();
+        List<CommentsDto> comments = objectMapper.readValue(
+                json,
+                new TypeReference<List<CommentsDto>>() {}
+        );
+
+        for (CommentsDto dto : comments) {
+
+            Post post = postRepository.findById(dto.postId())
+                    .orElseThrow();
+
+            Comments comment = new Comments();
+            comment.setId(dto.id());
+            comment.setName(dto.name());
+            comment.setEmail(dto.email());
+            comment.setBody(dto.body());
+            comment.setPost(post);
+
+            commentsRepository.save(comment);
+        }
+
+    }
+}
