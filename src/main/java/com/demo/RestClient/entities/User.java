@@ -47,5 +47,9 @@ public class User {
             orphanRemoval = true
     )
     private List<Albums> albums = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY,
+            orphanRemoval = true)
+    private List<Todos> todos = new ArrayList<>();
 }
 

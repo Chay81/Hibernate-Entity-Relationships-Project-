@@ -1,9 +1,6 @@
 package com.demo.RestClient.service;
 
-import com.demo.RestClient.Dto.AlbumsDto;
-import com.demo.RestClient.Dto.CommentsDto;
-import com.demo.RestClient.Dto.PhotosDto;
-import com.demo.RestClient.Dto.PostDto;
+import com.demo.RestClient.Dto.*;
 import com.demo.RestClient.entities.*;
 import com.demo.RestClient.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +23,7 @@ public class RestClientService {
     private final CommentsRepository commentsRepository;
     private final AlbumsRepository albumsRepository;
     private final PhotosRepository photosRepository;
+    private final TodoRepository todoRepository;
     private final ObjectMapper objectMapper;
 
     public void fetchAndSaveUser() throws Exception {
@@ -188,7 +186,40 @@ public class RestClientService {
 
             photosRepository.save(photo);
         }
+    }
 
+    public void fetchAndSaveTodos() throws Exception {
+
+        HttpClient client = HttpClient.newHttpClient();
+        String url = "https://jsonplaceholder.typicode.com/todos";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .GET()
+                .build();
+
+        HttpResponse<String> response =
+                client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        String json = response.body();
+        List<TodoDto> todos = objectMapper.readValue(
+                json,
+                new TypeReference<List<TodoDto>>() {}
+        );
+
+        for (TodoDto dto : todos) {
+
+            User user = userRepository.findById(dto.userId())
+                    .orElseThrow();
+
+            Todos todo = new Todos();
+            todo.setId(dto.id());
+            todo.setTitle(dto.title());
+            todo.setCompleted(dto.completed());
+            todo.setUser(user);
+
+            todoRepository.save(todo);
+        }
     }
 }
 

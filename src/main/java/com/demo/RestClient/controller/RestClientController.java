@@ -47,4 +47,11 @@ public class RestClientController {
         restClientService.fetchAndSavePhotos();
         return "Photos saved successfully";
     }
+
+    @PostMapping("/todos")
+    public String fetchAndSaveTodos() throws Exception {
+
+        restClientService.fetchAndSaveTodos();
+        return "Todos saved successfully";
+    }
 }
