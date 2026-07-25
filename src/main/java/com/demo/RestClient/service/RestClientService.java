@@ -25,10 +25,10 @@ public class RestClientService {
     private final PhotosRepository photosRepository;
     private final TodoRepository todoRepository;
     private final ObjectMapper objectMapper;
+    private final HttpClient client;
 
     public void fetchAndSaveUser() throws Exception {
 
-        HttpClient client = HttpClient.newHttpClient();
         // String url = "https://jsonplaceholder.typicode.com/users/1"; for single user
         String url = "https://jsonplaceholder.typicode.com/users";
 
@@ -53,7 +53,6 @@ public class RestClientService {
 
     public void fetchAndSavePosts() throws Exception {
 
-        HttpClient client = HttpClient.newHttpClient();
         String url = "https://jsonplaceholder.typicode.com/posts";
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -87,7 +86,6 @@ public class RestClientService {
 
     public void fetchAndSaveComments() throws Exception {
 
-        HttpClient client = HttpClient.newHttpClient();
         String url = "https://jsonplaceholder.typicode.com/comments";
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -122,7 +120,6 @@ public class RestClientService {
 
     public void fetchAndSaveAlbums() throws Exception {
 
-        HttpClient client = HttpClient.newHttpClient();
         String url = "https://jsonplaceholder.typicode.com/albums";
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -155,7 +152,6 @@ public class RestClientService {
 
     public void fetchAndSavePhotos() throws Exception {
 
-        HttpClient client = HttpClient.newHttpClient();
         String url = "https://jsonplaceholder.typicode.com/photos";
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -190,7 +186,6 @@ public class RestClientService {
 
     public void fetchAndSaveTodos() throws Exception {
 
-        HttpClient client = HttpClient.newHttpClient();
         String url = "https://jsonplaceholder.typicode.com/todos";
 
         HttpRequest request = HttpRequest.newBuilder()
