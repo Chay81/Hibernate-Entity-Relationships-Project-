@@ -33,4 +33,18 @@ public class RestClientController {
         restClientService.fetchAndSaveComments();
         return "Comments saved successfully";
     }
+
+    @PostMapping("/albums")
+    public String fetchAndSaveAlbums() throws Exception {
+
+        restClientService.fetchAndSaveAlbums();
+        return "Albums saved successfully";
+    }
+
+    @PostMapping("/photos")
+    public String fetchAndSavePhotos() throws Exception {
+
+        restClientService.fetchAndSavePhotos();
+        return "Photos saved successfully";
+    }
 }

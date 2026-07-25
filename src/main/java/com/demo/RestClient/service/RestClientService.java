@@ -1,13 +1,11 @@
 package com.demo.RestClient.service;
 
+import com.demo.RestClient.Dto.AlbumsDto;
 import com.demo.RestClient.Dto.CommentsDto;
+import com.demo.RestClient.Dto.PhotosDto;
 import com.demo.RestClient.Dto.PostDto;
-import com.demo.RestClient.entities.Comments;
-import com.demo.RestClient.entities.Post;
-import com.demo.RestClient.entities.User;
-import com.demo.RestClient.repository.CommentsRepository;
-import com.demo.RestClient.repository.PostRepository;
-import com.demo.RestClient.repository.UserRepository;
+import com.demo.RestClient.entities.*;
+import com.demo.RestClient.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.type.TypeReference;
@@ -26,6 +24,8 @@ public class RestClientService {
     private final UserRepository userRepository;
     private final PostRepository postRepository;
     private final CommentsRepository commentsRepository;
+    private final AlbumsRepository albumsRepository;
+    private final PhotosRepository photosRepository;
     private final ObjectMapper objectMapper;
 
     public void fetchAndSaveUser() throws Exception {
@@ -85,7 +85,6 @@ public class RestClientService {
 
             postRepository.save(post);
         }
-
     }
 
     public void fetchAndSaveComments() throws Exception {
@@ -121,6 +120,76 @@ public class RestClientService {
 
             commentsRepository.save(comment);
         }
+    }
+
+    public void fetchAndSaveAlbums() throws Exception {
+
+        HttpClient client = HttpClient.newHttpClient();
+        String url = "https://jsonplaceholder.typicode.com/albums";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .GET()
+                .build();
+
+        HttpResponse<String> response =
+                client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        String json = response.body();
+        List<AlbumsDto> albums = objectMapper.readValue(
+                json,
+                new TypeReference<List<AlbumsDto>>() {}
+        );
+
+        for (AlbumsDto dto : albums) {
+
+            User user = userRepository.findById(dto.userId())
+                    .orElseThrow();
+
+            Albums album = new Albums();
+            album.setId(dto.id());
+            album.setTitle(dto.title());
+            album.setUser(user);
+
+            albumsRepository.save(album);
+        }
+    }
+
+    public void fetchAndSavePhotos() throws Exception {
+
+        HttpClient client = HttpClient.newHttpClient();
+        String url = "https://jsonplaceholder.typicode.com/photos";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .GET()
+                .build();
+
+        HttpResponse<String> response =
+                client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        String json = response.body();
+        List<PhotosDto> photos = objectMapper.readValue(
+                json,
+                new TypeReference<List<PhotosDto>>() {}
+        );
+
+        for (PhotosDto dto : photos) {
+
+            Albums album = albumsRepository.findById(dto.albumId())
+                    .orElseThrow();
+
+            Photos photo = new Photos();
+            photo.setId(dto.id());
+            photo.setTitle(dto.title());
+            photo.setUrl(dto.url());
+            photo.setThumbnailUrl(dto.thumbnailUrl());
+            photo.setAlbums(album);
+
+            photosRepository.save(photo);
+        }
 
     }
 }
+
+
