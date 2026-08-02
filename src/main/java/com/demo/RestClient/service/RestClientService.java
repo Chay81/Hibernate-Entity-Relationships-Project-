@@ -26,6 +26,56 @@ public class RestClientService {
     private final TodoRepository todoRepository;
     private final ObjectMapper objectMapper;
     private final HttpClient client;
+    // private final RestClient restClient;
+
+    /* Note: The following method is commented out because it uses RestClient,
+    Instead, we are using HttpClient for fetching data.
+
+    Notice that you never wrote: objectMapper.readValue(...), HttpRequest, HttpResponse
+    or any other Jackson code in your application code.
+    Spring Boot already configures Jackson for you.
+
+           URL
+            │
+            ▼
+        RestClient
+            │
+            ▼
+        Spring automatically
+          • Sends the request
+          • Reads the response
+          • Uses Jackson to convert JSON
+            │
+            ▼
+        List<User>
+            │
+            ▼
+        saveAll(users)
+
+    Internally, RestClient receives the JSON response and
+    delegates to a MappingJackson2HttpMessageConverter,
+    which uses Jackson's ObjectMapper to deserialize the JSON into your Java objects.
+
+    So the conversion still happens—it is just handled by Spring
+    instead of by your application code.
+
+    */
+
+    /*
+
+    public void fetchAndSaveUsers() {
+
+        String url = "https://jsonplaceholder.typicode.com/users";
+
+        List<User> users = restClient
+                .get()
+                .uri(url)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<User>>() {});
+
+        userRepository.saveAll(users);
+    }
+    */
 
     public void fetchAndSaveUser() throws Exception {
 
@@ -68,6 +118,26 @@ public class RestClientService {
                 json,
                 new TypeReference<List<PostDto>>() {}
         );
+
+        // using Java 8 Stream API to save posts
+        /*
+        List<Post> postEntities = posts.stream()
+                .map(PostDto dto) -> {
+                    User user = userRepository.findById(dto.userId())
+                            .orElseThrow();
+
+                    Post post = new Post();
+                    post.setId(dto.id());
+                    post.setTitle(dto.title());
+                    post.setBody(dto.body());
+                    post.setUser(user);
+
+                    return post;
+                })
+                .toList();
+
+        postRepository.saveAll(postEntities);
+        */
 
         for (PostDto dto : posts) {
 
